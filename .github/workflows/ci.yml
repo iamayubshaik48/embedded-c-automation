@@ -39,7 +39,8 @@ jobs:
             src
 
       # 
-      # Step 4: Compile C application
+
+      # Step 4: Compile C application with coverage instrumentation
       - name: Compile C Application
         run: |
           mkdir -p build
@@ -47,10 +48,9 @@ jobs:
             -v "$PWD:/workspace" \
             -w /workspace \
             embedded-c-build \
-            gcc -Wall -Wextra -Werror -std=c11 \
+            gcc -Wall -Wextra -Werror -std=c11 --coverage \
             -o build/temperature_monitor \
             src/temperature_monitor.c
-
 
       # Step 5: Run Python unit tests
       - name: Run Python Unit Tests
@@ -61,9 +61,25 @@ jobs:
             embedded-c-build \
             python3 tests/test_app.py
 
-      # Step 6: Upload compiled application
-      - name: Upload Build Artifact
+      # Step 6: Generate C code coverage report
+      - name: Generate Code Coverage Report
+        run: |
+          docker run --rm \
+            -v "$PWD:/workspace" \
+            -w /workspace \
+            embedded-c-build \
+            gcov -o build/temperature_monitor src/temperature_monitor.c
+
+      # Step 7: Upload build and coverage artifacts
+      - name: Upload Build and Coverage Artifacts
         uses: actions/upload-artifact@v4
         with:
-          name: temperature-monitor-binary
-          path: build/temperature_monitor
+          name: temperature-monitor-build-and-coverage
+          path: |
+            build/temperature_monitor
+            build/*.gcda
+            build/*.gcno
+            temperature_monitor.c.gcov
+          if-no-files-found: warn
+
+      
