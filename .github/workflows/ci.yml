@@ -38,9 +38,11 @@ jobs:
             --error-exitcode=1 \
             src
 
+      # 
       # Step 4: Compile C application
       - name: Compile C Application
         run: |
+          mkdir -p build
           docker run --rm \
             -v "$PWD:/workspace" \
             -w /workspace \
@@ -48,6 +50,7 @@ jobs:
             gcc -Wall -Wextra -Werror -std=c11 \
             -o build/temperature_monitor \
             src/temperature_monitor.c
+
 
       # Step 5: Run Python unit tests
       - name: Run Python Unit Tests
